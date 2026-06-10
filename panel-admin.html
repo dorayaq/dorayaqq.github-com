@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin - MYFLLIX</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+        tailwind.config = { 
+            theme: { 
+                extend: { 
+                    colors: { 
+                        myfllix:'#E50914', 
+                        gelap:'#0F0F0F', 
+                        abu:'#1A1A1A', 
+                        abuMuda:'#2D2D2D' 
+                    } 
+                } 
+            } 
+        }
+    </script>
+</head>
+<body class="bg-gelap text-white min-h-screen">
+    <nav class="bg-abu px-4 py-3 flex justify-between items-center flex-wrap gap-2">
+        <h2 class="text-xl font-bold">⚙️ Panel Admin MYFLLIX</h2>
+        <div class="flex gap-3">
+            <a href="index.html" class="text-sm hover:underline">Ke Beranda</a>
+            <button onclick="keluar()" class="text-sm text-red-400 hover:underline">Keluar</button>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto p-5">
+        <!-- Navigasi Menu -->
+        <div class="flex flex-wrap gap-3 mb-6">
+            <button onclick="buka('Profil')" class="px-4 py-2 bg-abuMuda rounded hover:bg-gray-600 transition-colors">Profil & Sosial Media</button>
+            <button onclick="buka('Kategori')" class="px-4 py-2 bg-abuMuda rounded hover:bg-gray-600 transition-colors">Kelola Kategori</button>
+            <button onclick="buka('Pengajuan')" class="px-4 py-2 bg-abuMuda rounded hover:bg-gray-600 transition-colors">Pengajuan Creator</button>
+            <button onclick="buka('Unggah')" class="px-4 py-2 bg-abuMuda rounded hover:bg-gray-600 transition-colors">Unggah Video</button>
+            <button onclick="buka('Video')" class="px-4 py-2 bg-abuMuda rounded hover:bg-gray-600 transition-colors">Semua Video</button>
+        </div>
+
+        <!-- Bagian Profil Admin -->
+        <div id="bagianProfil" class="bg-abu p-5 rounded-lg">
+            <h3 class="text-xl font-semibold mb-4">📝 Edit Profil Admin</h3>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block mb-1 text-sm">Nama Kanal</label>
+                    <input type="text" id="nama" class="w-full bg-gelap border border-gray-600 rounded p-2">
+                </div>
+                <div>
+                    <label class="block mb-1 text-sm">URL Foto Profil</label>
+                    <input type="url" id="foto" class="w-full bg-gelap border border-gray-600 rounded p-2">
+                </div>
+                <div>
+                    <label class="block mb-1 text-sm">URL Foto Sampul</label>
+                    <input type="url" id="sampul" class="w-full bg-gelap border border-gray-600 rounded p-2">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block mb-1 text-sm">Deskripsi Kanal</label>
+                    <textarea id="deskripsi" rows="3" class="w-full bg-gelap border border-gray-600 rounded p-2"></textarea>
+                </div>
+            </div>
+
+            <h4 class="font-medium mt-5 mb-2">🔗 Media Sosial</h4>
+            <div class="grid md:grid-cols-3 gap-3">
+                <input type="url" id="ig" placeholder="Link Instagram" class="bg-gelap border border-gray-600 rounded p-2">
+                <input type="url" id="tiktok" placeholder="Link TikTok" class="bg-gelap border border-gray-600 rounded p-2">
+                <input type="url" id="yt" placeholder="Link YouTube" class="bg-gelap border border-gray-600 rounded p-2">
+                <input type="url" id="fb" placeholder="Link Facebook" class="bg-gelap border border-gray-600 rounded p-2">
+                <input type="url" id="wa" placeholder="Link WhatsApp" class="bg-gelap border border-gray-600 rounded p-2">
+                <input type="url" id="x" placeholder="Link X / Twitter" class="bg-gelap border border-gray-600 rounded p-2">
+            </div>
+
+            <button onclick="simpanProfil()" class="mt-5 bg-green-600 hover:bg-green-700 px-5 py-2 rounded font-medium transition-colors">✅ Simpan Perubahan</button>
+        </div>
+
+        <!-- Bagian Kelola Kategori -->
+        <div id="bagianKategori" class="bg-abu p-5 rounded-lg hidden">
+            <h3 class="text-xl font-semibold mb-4">📂 Kelola Kategori Video</h3>
+            <div class="flex flex-wrap sm:flex-nowrap gap-3 mb-4">
+                <input type="text" id="katBaru" placeholder="Masukkan nama kategori baru" class="flex-1 bg-gelap border border-gray-600 rounded p-2">
+                <button onclick="tambahKat()" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded w-full sm:w-auto">Tambah Kategori</button>
+            </div>
+            <div id="daftarKat" class="space-y-2"></div>
+        </div>
+
+        <!-- Bagian Pengajuan Creator -->
+        <div id="bagianPengajuan" class="bg-abu p-5 rounded-lg hidden">
+            <h3 class="text-xl font-semibold mb-4">📋 Daftar Pengajuan Creator</h3>
+            <div id="isiPengajuan"></div>
+        </div>
+
+        <!-- Bagian Unggah Video -->
+        <div id="bagianUnggah" class="bg-abu p-5 rounded-lg hidden">
+            <h3 class="text-xl font-semibold mb-4">➕ Unggah Video Baru</h3>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block mb-1 text-sm">Judul Video</label>
+                    <input type="text" id="judul" required class="w-full bg-gelap border border-gray-600 rounded p-2">
+                </div>
+                <div>
+                    <label class="block mb-1 text-sm">Tautan Video (YouTube / Google Drive)</label>
+                    <input type="url" id="link" required class="w-full bg-gelap border border-gray-600 rounded p-2">
+                </div>
+                <div>
+                    <label class="block mb-1 text-sm">Kategori</label>
+                    <select id="kat" class="w-full bg-gelap border border-gray-600 rounded p-2"></select>
+                </div>
+                <div>
+                    <label class="block mb-1 text-sm">Rasio Layar</label>
+                    <select id="rasio" class="w-full bg-gelap border border-gray-600 rounded p-2">
+                        <option value="16-9">16:9 (Video Panjang)</option>
+                        <option value="9-16">9:16 (Video Pendek)</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="unggah()" class="mt-5 bg-myfllix hover:bg-red-700 px-5 py-2 rounded font-medium transition-colors">📤 Unggah Video Sekarang</button>
+        </div>
+
+        <!-- Bagian Kelola Semua Video -->
+        <div id="bagianVideo" class="bg-abu p-5 rounded-lg hidden">
+            <h3 class="text-xl font-semibold mb-4">🎞️ Daftar Semua Video</h3>
+            <div id="isiVideo" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <script>
+        // Cek hak akses
+        const akun = JSON.parse(localStorage.getItem('akunAktif'));
+        if (!akun || akun.tipe !== "admin") {
+            alert("❌ Akses ditolak! Hanya Admin yang boleh masuk.");
+            window.location.href = "login-admin.html";
+        }
+        const dataAdmin = JSON.parse(localStorage.getItem('profilAdmin'));
+
+        // Navigasi antar menu
+        function buka(namaBagian) {
+            document.querySelectorAll('[id^="bagian"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`bagian${namaBagian}`).classList.remove('hidden');
+
+            if (namaBagian === 'Profil') muatDataProfil();
+            if (namaBagian === 'Kategori') muatDaftarKategori();
+            if (namaBagian === 'Pengajuan') muatDaftarPengajuan();
+            if (namaBagian === 'Unggah') muatPilihanKategori();
+            if (namaBagian === 'Video') muatSemuaVideo();
+        }
+
+        // -------------------- BAGIAN PROFIL --------------------
+        function muatDataProfil() {
+            document.getElementById('nama').value = dataAdmin.nama || "";
+            document.getElementById('foto').value = dataAdmin.foto || "";
+            document.getElementById('sampul').value = dataAdmin.sampul || "";
+            document.getElementById('deskripsi').value = dataAdmin.deskripsi || "";
+            document.getElementById('ig').value = dataAdmin.medsos?.ig || "";
+            document.getElementById('tiktok').value = dataAdmin.medsos?.tiktok || "";
+            document.getElementById('yt').value = dataAdmin.medsos?.yt || "";
+            document.getElementById('fb').value = dataAdmin.medsos?.fb || "";
+            document.getElementById('wa').value = dataAdmin.medsos?.wa || "";
+            document.getElementById('x').value = dataAdmin.medsos?.x || "";
+        }
+
+        function simpanProfil() {
+            const baru = {
+                nama: document.getElementById('nama').value.trim(),
+                foto: document.getElementById('foto').value.trim(),
+                sampul: document.getElementById('sampul').value.trim(),
+                deskripsi: document.getElementById('deskripsi').value.trim(),
+                medsos: {
+                    ig: document.getElementById('ig').value.trim(),
+                    tiktok: document.getElementById('tiktok').value.trim(),
+                    yt: document.getElementById('yt').value.trim(),
+                    fb: document.getElementById('fb').value.trim(),
+                    wa: document.getElementById('wa').value.trim(),
+                    x: document.getElementById('x').value.trim()
+                },
+                pengikut: dataAdmin.pengikut || 0
+            };
+            localStorage.setItem('profilAdmin', JSON.stringify(baru));
+            alert("✅ Profil berhasil disimpan!");
+        }
+
+        // -------------------- BAGIAN KATEGORI --------------------
+        function muatDaftarKategori() {
+            const daftar = JSON.parse(localStorage.getItem('daftarKategori')) || [];
+            const wadah = document.getElementById('daftarKat');
+            wadah.innerHTML = daftar.map((k, indeks) => `
+                <div class="flex justify-between items-center bg-gelap p-3 rounded">
+                    <span>${k.nama}</span>
+                    ${k.nama !== 'Semua' ? `<button onclick="hapusKategori(${indeks})" class="text-red-400 hover:text-red-500">Hapus</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function tambahKat() {
+            const nama = document.getElementById('katBaru').value.trim();
+            if (!nama) return alert("Nama kategori tidak boleh kosong!");
+            const daftar = JSON.parse(localStorage.getItem('daftarKategori')) || [];
+            if (daftar.some(k => k.nama.toLowerCase() === nama.toLowerCase())) {
+                return alert("Kategori ini sudah ada!");
+            }
+            daftar.push({ nama: nama });
+            localStorage.setItem('daftarKategori', JSON.stringify(daftar));
+            document.getElementById('katBaru').value = "";
+            muatDaftarKategori();
+        }
+
+        function hapusKategori(indeks) {
+            if (!confirm("Yakin ingin menghapus kategori ini?")) return;
+            const daftar = JSON.parse(localStorage.getItem('daftarKategori')) || [];
+            daftar.splice(indeks, 1);
+            localStorage.setItem('daftarKategori', JSON.stringify(daftar));
+            muatDaftarKategori();
+        }
+
+        // -------------------- BAGIAN PENGAJUAN CREATOR --------------------
+        function muatDaftarPengajuan() {
+            const semuaCreator = JSON.parse(localStorage.getItem('daftarCreator')) || [];
+            const pengajuan = semuaCreator.filter(c => !c.disetujui);
+            const wadah = document.getElementById('isiPengajuan');
+
+            if (pengajuan.length === 0) {
+                wadah.innerHTML = `<p class="text-gray-400">Belum ada pengajuan pendaftaran baru.</p>`;
+                return;
+            }
+
+            wadah.innerHTML = pengajuan.map((c, indeks) => `
+                <div class="bg-gelap p-4 rounded mb-3">
+                    <h4 class="font-medium text-lg">${c.nama}</h4>
+                    <p class="text-sm text-gray-300 mt-1">ID: ${c.id}</p>
+                    <p class="text-sm text-gray-300">Email: ${c.email}</p>
+                    <div class="flex gap-3 mt-3">
+                        <button onclick="setujuiAkun(${indeks})" class="bg-green-600 hover:bg-green-700 px-3 py-1.5 rounded text-sm">✅ Setujui</button>
+                        <button onclick="tolakAkun(${indeks})" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded text-sm">❌ Tolak</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setujuiAkun(indeks) {
+            const semua = JSON.parse(localStorage.getItem('daftarCreator')) || [];
+            semua[indeks].disetujui = true;
+            localStorage.setItem('daftarCreator', JSON.stringify(semua));
+            alert("✅ Akun berhasil disetujui!");
+            muatDaftarPengajuan();
+        }
+
+        function tolakAkun(indeks) {
+            if (!confirm("Yakin ingin menolak dan menghapus pengajuan ini?")) return;
+            const semua = JSON.parse(localStorage.getItem('daftarCreator')) || [];
+            semua.splice(indeks, 1);
+            localStorage.setItem('daftarCreator', JSON.stringify(semua));
+            alert("✅ Pengajuan ditolak dan dihapus.");
+            muatDaftarPengajuan();
+        }
+
+        // -------------------- BAGIAN UNGGAH VIDEO --------------------
+        function muatPilihanKategori() {
+            const daftar = JSON.parse(localStorage.getItem('daftarKategori')) || [];
+            document.getElementById('kat').innerHTML = daftar.map(k => `<option value="${k.nama}">${k.nama}</option>`).join('');
+        }
+
+        function prosesTautan(link) {
+            if (!link) return null;
+            let id, embed, thumbnail;
+
+            if (link.includes('youtube.com') || link.includes('youtu.be')) {
+                const cocok = link.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+                if (!cocok) return null;
+                id = cocok[1];
+                embed = `https://www.youtube.com/embed/${id}`;
+                thumbnail = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+            } else if (link.includes('drive.google.com')) {
+                const cocok = link.match(/\/d\/([a-zA-Z0-9_-]+)/);
+                if (!cocok) return null;
+                id = cocok[1];
+                embed = `https://drive.google.com/file/d/${id}/preview`;
+                thumbnail = `https://picsum.photos/id/1079/480/360`;
+            } else {
+                return null;
+            }
+            return { embed, thumbnail };
+        }
+
+        function unggah() {
+            const judul = document.getElementById('judul').value.trim();
+            const link = document.getElementById('link').value.trim();
+            const kategori = document.getElementById('kat').value;
+            const rasio = document.getElementById('rasio').value;
+
+            if (!judul || !link) return alert("Lengkapi semua data video!");
+            const hasil = prosesTautan(link);
+            if (!hasil) return alert("Tautan tidak valid! Gunakan YouTube atau Google Drive.");
+
+            const semuaVideo = JSON.parse(localStorage.getItem('koleksiVideo')) || [];
+            semuaVideo.push({
+                id: Date.now().toString(),
+                judul: judul,
+                tautan: hasil.embed,
+                thumbnail: hasil.thumbnail,
+                kategori: kategori,
+                rasio: rasio,
+                pembuatId: "admin",
+                pembuatNama: dataAdmin.nama,
+                waktu: new Date().toISOString(),
+                suka: 0,
+                dilihat: 0,
+                komentar: []
+            });
+
+            localStorage.setItem('koleksiVideo', JSON.stringify(semuaVideo));
+            alert("✅ Video berhasil diunggah!");
+            // Kosongkan formulir
+            document.getElementById('judul').value = "";
+            document.getElementById('link').value = "";
+        }
+
+        // -------------------- BAGIAN KELOLA SEMUA VIDEO --------------------
+        function muatSemuaVideo() {
+            const semua = JSON.parse(localStorage.getItem('koleksiVideo')) || [];
+            const wadah = document.getElementById('isiVideo');
+
+            if (semua.length === 0) {
+                wadah.innerHTML = `<p class="text-gray-400">Belum ada video yang diunggah.</p>`;
+                return;
+            }
+
+            wadah.innerHTML = semua.map((v, indeks) => `
+                <div class="flex flex-wrap justify-between items-center bg-gelap p-3 rounded gap-2">
+                    <div>
+                        <h5 class="font-medium">${v.judul}</h5>
+                        <p class="text-xs text-gray-400">Oleh: ${v.pembuatNama} | Kategori: ${v.kategori}</p>
+                    </div>
+                    <button onclick="hapusVideo(${indeks})" class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-sm">Hapus</button>
+                </div>
+            `).join('');
+        }
+
+        function hapusVideo(indeks) {
+            if (!confirm("Yakin ingin menghapus video ini?")) return;
+            const semua = JSON.parse(localStorage.getItem('koleksiVideo')) || [];
+            semua.splice(indeks, 1);
+            localStorage.setItem('koleksiVideo', JSON.stringify(semua));
+            muatSemuaVideo();
+        }
+
+        // -------------------- FUNGSI LAINNYA --------------------
+        function keluar() {
+            localStorage.removeItem('akunAktif');
+            window.location.href = "login-admin.html";
+        }
+
+        // Tampilkan menu pertama saat halaman dibuka
+        window.onload = () => buka('Profil');
+    </script>
+</body>
+</html>

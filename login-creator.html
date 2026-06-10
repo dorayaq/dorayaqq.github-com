@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Creator - MYFLLIX</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        myfllix: '#E50914',
+                        gelap: '#0F0F0F',
+                        abu: '#1A1A1A'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gelap text-white min-h-screen flex items-center justify-center p-4">
+    <div class="bg-abu p-8 rounded-lg shadow-lg w-full max-w-md">
+        <div class="text-center mb-6">
+            <i class="fa-solid fa-video text-myfllix text-4xl mb-3"></i>
+            <h2 class="text-2xl font-bold">LOGIN CREATOR</h2>
+            <p class="text-gray-400 text-sm mt-1">Masuk ke akun kanal Anda</p>
+        </div>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block mb-2 text-sm font-medium">ID Kanal atau Email</label>
+                <input type="text" id="identitas" placeholder="Contoh: kanal_saya atau email@saya.com" class="w-full bg-gelap border border-gray-600 rounded px-4 py-3 focus:outline-none focus:border-myfllix">
+            </div>
+            <div>
+                <label class="block mb-2 text-sm font-medium">Kata Sandi</label>
+                <input type="password" id="passCreator" placeholder="Masukkan kata sandi" class="w-full bg-gelap border border-gray-600 rounded px-4 py-3 focus:outline-none focus:border-myfllix">
+            </div>
+
+            <button onclick="masukCreator()" class="w-full bg-myfllix hover:bg-red-700 py-3 rounded font-medium text-lg transition-colors">
+                Masuk ke Panel Creator
+            </button>
+        </div>
+
+        <div class="text-center mt-6 space-y-2 text-sm">
+            <p>Belum punya akun? <a href="daftar-creator.html" class="text-myfllix hover:underline">Daftar di sini</a></p>
+            <p><a href="index.html" class="text-gray-400 hover:text-white">← Kembali ke Beranda</a></p>
+        </div>
+    </div>
+
+    <script>
+        function masukCreator() {
+            const identitas = document.getElementById('identitas').value.trim().toLowerCase();
+            const sandi = document.getElementById('passCreator').value.trim();
+
+            // Ambil data pendaftar dari penyimpanan
+            const daftarCreator = JSON.parse(localStorage.getItem('daftarCreator')) || [];
+
+            // Cari pencocokan ID atau Email
+            const akun = daftarCreator.find(creator => 
+                (creator.id.toLowerCase() === identitas || creator.email.toLowerCase() === identitas) 
+                && creator.sandi === sandi
+            );
+
+            if (!akun) {
+                return alert("❌ ID/Email atau kata sandi salah!");
+            }
+
+            if (!akun.disetujui) {
+                return alert("⏳ Akun Anda belum disetujui oleh Admin. Mohon tunggu konfirmasi.");
+            }
+
+            // Simpan status login
+            localStorage.setItem('akunAktif', JSON.stringify({
+                tipe: "creator",
+                id: akun.id,
+                nama: akun.nama
+            }));
+
+            // Alihkan ke panel creator
+            window.location.href = "panel-creator.html";
+        }
+    </script>
+</body>
+</html>

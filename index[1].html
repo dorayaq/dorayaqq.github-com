@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MYFLLIX - Tonton Video Favoritmu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        myfllix: '#E50914',
+                        gelap: '#0F0F0F',
+                        abu: '#1A1A1A',
+                        abuMuda: '#2D2D2D'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .thumbnail { aspect-ratio: 16/9; object-fit: cover; }
+        .thumbnail-vertikal { aspect-ratio: 9/16; max-height: 320px; object-fit: cover; }
+        .scroll-x { overflow-x: auto; scroll-snap-type: x mandatory; }
+        .kategori-aktif { background-color: #E50914 !important; }
+    </style>
+</head>
+<body class="bg-gelap text-white min-h-screen">
+
+    <!-- Navigasi Atas -->
+    <nav class="sticky top-0 bg-gelap border-b border-abuMuda z-50 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-play text-myfllix text-2xl"></i>
+            <span class="text-xl font-bold">MYFLLIX</span>
+        </div>
+        <div class="flex-1 w-full md:max-w-xl mt-2 md:mt-0">
+            <input type="text" id="cari" placeholder="Cari video..." class="w-full bg-abu border border-abuMuda rounded-full px-4 py-2 focus:outline-none focus:border-myfllix">
+        </div>
+        <div class="flex gap-2 mt-2 md:mt-0">
+            <div class="relative group">
+                <button class="bg-myfllix hover:bg-red-700 px-3 py-1.5 rounded text-sm">Masuk ▾</button>
+                <div class="absolute right-0 top-full mt-1 w-40 bg-abu rounded shadow-lg z-50 hidden group-hover:block">
+                    <a href="login-admin.html" class="block px-3 py-2 hover:bg-abuMuda text-sm">Login Admin</a>
+                    <a href="login-creator.html" class="block px-3 py-2 hover:bg-abuMuda text-sm border-t border-gray-700">Login Creator</a>
+                </div>
+            </div>
+            <a href="daftar-creator.html" class="bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded text-sm">Daftar Creator</a>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 py-6">
+
+        <!-- Filter Kategori -->
+        <section class="mb-8">
+            <h2 class="text-lg font-semibold mb-3">📂 Kategori</h2>
+            <div id="daftarKategori" class="scroll-x flex gap-3 pb-2"></div>
+        </section>
+
+        <!-- Hasil Pencarian -->
+        <section id="bagianCari" class="mb-10 hidden">
+            <h2 class="text-xl font-bold mb-4">🔍 Hasil Pencarian</h2>
+            <div id="kontenCari" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+        </section>
+
+        <!-- Video Terbaru -->
+        <section class="mb-12">
+            <h2 class="text-xl font-bold mb-4">🆕 Video Terbaru</h2>
+            <div id="videoTerbaru" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+        </section>
+
+        <!-- Video Populer -->
+        <section class="mb-12">
+            <h2 class="text-xl font-bold mb-4">🔥 Video Populer</h2>
+            <div id="videoPopuler" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+        </section>
+
+        <!-- Video Vertikal 9:16 -->
+        <section class="mb-12">
+            <h2 class="text-xl font-bold mb-4">📱 Video Pendek</h2>
+            <div id="videoVertikal" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-abu py-6 px-4 mt-8">
+        <div class="max-w-7xl mx-auto">
+            <h3 class="font-bold text-lg mb-2">MYFLLIX</h3>
+            <p class="text-gray-300 text-sm mb-3">Tempat berbagi konten kreatif dan menghibur.</p>
+            <h4 class="font-medium mb-2">Ikuti Kami</h4>
+            <div id="medsosAdmin" class="flex gap-4 text-xl mb-4"></div>
+            <div class="text-xs text-gray-400">
+                <p>⚠️ Pedoman Konten: Dilarang mengunggah konten 18+, kekerasan, ajakan judi online, atau konten yang melanggar hukum.</p>
+                <p class="mt-2">© 2026 MYFLLIX. Semua hak dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let kategoriAktif = "Semua";
+
+        // Inisialisasi data awal
+        if (!localStorage.getItem('koleksiVideo')) localStorage.setItem('koleksiVideo', JSON.stringify([]));
+        if (!localStorage.getItem('daftarKategori')) localStorage.setItem('daftarKategori', JSON.stringify([{nama:"Semua"}, {nama:"Hiburan"}, {nama:"Edukasi"}, {nama:"Musik"}, {nama:"Olahraga"}]));
+        if (!localStorage.getItem('profilAdmin')) {
+            localStorage.setItem('profilAdmin', JSON.stringify({
+                nama: "Admin MYFLLIX",
+                foto: "https://picsum.photos/id/1005/200/200",
+                sampul: "https://picsum.photos/id/1033/1600/400",
+                deskripsi: "Kanal resmi MYFLLIX. Selamat bergabung dan ikuti peraturan yang berlaku!",
+                medsos: { ig:"", tiktok:"", yt:"", fb:"", wa:"", x:"" },
+                pengikut: 0
+            }));
+        }
+        if (!localStorage.getItem('daftarCreator')) localStorage.setItem('daftarCreator', JSON.stringify([]));
+
+        // Tampilkan kategori
+        function tampilkanKategori() {
+            const kat = JSON.parse(localStorage.getItem('daftarKategori'));
+            document.getElementById('daftarKategori').innerHTML = kat.map(k => 
+                `<button onclick="filterKat('${k.nama}')" class="px-4 py-1.5 rounded-full bg-abuMuda hover:bg-gray-600 text-sm ${k.nama === kategoriAktif ? 'kategori-aktif' : ''}">${k.nama}</button>`
+            ).join('');
+        }
+
+        // Buat kartu video
+        function buatKartu(v) {
+            return `
+                <div onclick="bukaVideo('${v.id}')" class="bg-abu rounded-lg overflow-hidden cursor-pointer hover:scale-[1.02] transition-shadow shadow hover:shadow-myfllix/20">
+                    <img src="${v.thumbnail}" alt="${v.judul}" class="${v.rasio === '9-16' ? 'thumbnail-vertikal' : 'thumbnail'} w-full">
+                    <div class="p-3">
+                        <h3 class="font-medium line-clamp-2">${v.judul}</h3>
+                        <p class="text-sm text-gray-400 mt-1">Oleh: ${v.pembuatNama}</p>
+                        <div class="flex items-center gap-3 text-xs text-gray-400 mt-2">
+                            <span><i class="fa-solid fa-heart"></i> ${v.suka || 0}</span>
+                            <span><i class="fa-solid fa-comment"></i> ${v.komentar?.length || 0}</span>
+                            <span><i class="fa-solid fa-eye"></i> ${v.dilihat || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Muat semua video sesuai filter & urutan real-time
+        function muatSemua() {
+            const semua = JSON.parse(localStorage.getItem('koleksiVideo')) || [];
+            let data = kategoriAktif === "Semua" ? semua : semua.filter(v => v.kategori === kategoriAktif);
+
+            const terbaru = [...data].sort((a,b) => new Date(b.waktu) - new Date(a.waktu));
+            const populer = [...data].sort((a, b) => (b.suka || 0) - (a.suka || 0));
+            const vertikal = data.filter(v => v.rasio === "9-16");
+
+            document.getElementById('videoTerbaru').innerHTML = terbaru.length ? terbaru.slice(0,8).map(buatKartu).join('') : `<p class="text-gray-400 col-span-full">Belum ada video di kategori ini</p>`;
+            document.getElementById('videoPopuler').innerHTML = populer.length ? populer.slice(0,8).map(buatKartu).join('') : `<p class="text-gray-400 col-span-full">Belum ada video di kategori ini</p>`;
+            document.getElementById('videoVertikal').innerHTML = vertikal.length ? vertikal.slice(0,10).map(buatKartu).join('') : `<p class="text-gray-400 col-span-full">Belum ada video pendek</p>`;
+        }
+
+        // Filter kategori
+        function filterKat(nama) {
+            kategoriAktif = nama;
+            tampilkanKategori();
+            sembunyiCari();
+            muatSemua();
+        }
+
+        // Fitur pencarian
+        function cariVideo() {
+            const kata = document.getElementById('cari').value.trim().toLowerCase();
+            if (!kata) { sembunyiCari(); muatSemua(); return; }
+            document.getElementById('bagianCari').classList.remove('hidden');
+            document.getElementById('videoTerbaru').classList.add('hidden');
+            document.getElementById('videoPopuler').classList.add('hidden');
+            document.getElementById('videoVertikal').classList.add('hidden');
+
+            const hasil = JSON.parse(localStorage.getItem('koleksiVideo')).filter(v => 
+                v.judul.toLowerCase().includes(kata) || v.kategori.toLowerCase().includes(kata) || v.pembuatNama.toLowerCase().includes(kata)
+            );
+            document.getElementById('kontenCari').innerHTML = hasil.length ? hasil.map(buatKartu).join('') : `<p class="text-gray-400 col-span-full">Video tidak ditemukan</p>`;
+        }
+
+        function sembunyiCari() {
+            document.getElementById('bagianCari').classList.add('hidden');
+            document.getElementById('videoTerbaru').classList.remove('hidden');
+            document.getElementById('videoPopuler').classList.remove('hidden');
+            document.getElementById('videoVertikal').classList.remove('hidden');
+        }
+
+        // Buka halaman tonton
+        function bukaVideo(id) {
+            localStorage.setItem('tontonVideoId', id);
+            window.location.href = 'tonton.html';
+        }
+
+        // Tampilkan medsos admin
+        function tampilkanMedsos() {
+            const adm = JSON.parse(localStorage.getItem('profilAdmin'));
+            const wadah = document.getElementById('medsosAdmin');
+            const daftar = [
+                {link:adm.medsos.ig, ikon:'fa-instagram', warna:'text-pink-500'},
+                {link:adm.medsos.tiktok, ikon:'fa-tiktok', warna:'text-white'},
+                {link:adm.medsos.yt, ikon:'fa-youtube', warna:'text-red-500'},
+                {link:adm.medsos.fb, ikon:'fa-facebook', warna:'text-blue-500'},
+                {link:adm.medsos.wa, ikon:'fa-whatsapp', warna:'text-green-500'},
+                {link:adm.medsos.x, ikon:'fa-x-twitter', warna:'text-blue-400'}
+            ];
+            wadah.innerHTML = daftar.map(i => i.link ? `<a href="${i.link}" target="_blank" class="${i.warna} hover:scale-110 transition-transform"><i class="fa-brands ${i.ikon}"></i></a>` : '').join('');
+        }
+
+        document.getElementById('cari').addEventListener('input', cariVideo);
+        window.onload = () => { tampilkanKategori(); muatSemua(); tampilkanMedsos(); };
+    </script>
+</body>
+</html>

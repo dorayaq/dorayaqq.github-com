@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin - MYFLLIX</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        myfllix: '#E50914',
+                        gelap: '#0F0F0F',
+                        abu: '#1A1A1A'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gelap text-white min-h-screen flex items-center justify-center p-4">
+    <div class="bg-abu p-8 rounded-lg shadow-lg w-full max-w-md">
+        <div class="text-center mb-6">
+            <i class="fa-solid fa-shield-halved text-myfllix text-4xl mb-3"></i>
+            <h2 class="text-2xl font-bold">LOGIN ADMIN</h2>
+            <p class="text-gray-400 text-sm mt-1">Akses khusus pengelola situs</p>
+        </div>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block mb-2 text-sm font-medium">Kata Sandi Admin</label>
+                <input type="password" id="passAdmin" placeholder="Masukkan kata sandi" class="w-full bg-gelap border border-gray-600 rounded px-4 py-3 focus:outline-none focus:border-myfllix">
+            </div>
+
+            <button onclick="masukAdmin()" class="w-full bg-myfllix hover:bg-red-700 py-3 rounded font-medium text-lg transition-colors">
+                Masuk ke Panel Admin
+            </button>
+        </div>
+
+        <div class="text-center mt-6 text-sm">
+            <a href="index.html" class="text-gray-400 hover:text-white">← Kembali ke Beranda</a>
+        </div>
+    </div>
+
+    <script>
+        // Kata sandi sesuai permintaan
+        const SANDI_ADMIN = "r28121994";
+
+        function masukAdmin() {
+            const sandi = document.getElementById('passAdmin').value.trim();
+
+            if (sandi === SANDI_ADMIN) {
+                // Simpan status login
+                localStorage.setItem('akunAktif', JSON.stringify({
+                    tipe: "admin",
+                    id: "admin",
+                    nama: "Admin MYFLLIX"
+                }));
+                // Alihkan ke panel admin
+                window.location.href = "panel-admin.html";
+            } else {
+                alert("❌ Kata sandi salah!");
+            }
+        }
+    </script>
+</body>
+</html>
